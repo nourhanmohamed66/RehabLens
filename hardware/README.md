@@ -1,18 +1,25 @@
-
 # Hardware Module
 
 ## Purpose
-This module handles the ESP32 and motion sensor used in the RehabLens prototype.
+This module collects motion data using an ESP32 development board and an MPU6050 motion sensor.
 
 ## Responsibilities
-- Connect the motion sensor to the ESP32.
-- Collect motion measurements.
-- Test sensor readings.
-- Prepare sensor data for integration with the software.
+- Connect the MPU6050 sensor to the ESP32 using I2C.
+- Read accelerometer and gyroscope measurements.
+- Check sensor readings and identify basic connection or data problems.
+- Document wiring, sensor placement, and calibration steps.
+- Send sensor readings to the laptop through USB Serial for the prototype.
+- Support comparison between sensor data and camera-based measurements.
 
 ## Planned Components
 - ESP32 development board
-- Motion sensor (model to be confirmed)
+- MPU6050 motion sensor module
+- Jumper wires
+- USB cable
+- Breadboard or suitable connections, if needed
+
+## Important Notes
+The MPU6050 does not directly measure the shoulder joint angle. Sensor placement, calibration, and the interpretation of its measurements must be defined before comparing them with camera estimates.
 
 ## Status
-Planning stage. Hardware selection and implementation are not complete.
+Planning stage. Hardware assembly, calibration, and testing have not started.

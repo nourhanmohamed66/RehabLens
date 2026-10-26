@@ -1,19 +1,26 @@
-
 # AI Module
 
 ## Purpose
-This module analyzes physiotherapy exercises using camera-based body pose estimation.
+This module analyzes the Shoulder Flexion exercise using the laptop webcam.
 
 ## Responsibilities
-- Detect body landmarks from the laptop camera.
-- Estimate joint angles.
-- Count exercise repetitions.
-- Provide exercise measurements for the rest of the system.
+- Detect body landmarks from the webcam.
+- Use MediaPipe Pose Landmarker in the browser.
+- Estimate the shoulder angle from detected body landmarks.
+- Count repetitions using defined movement criteria.
+- Handle missing or low-confidence body landmarks.
+- Provide angle and repetition data to the website.
 
 ## Planned Tools
-- Python
-- OpenCV
-- MediaPipe Pose
+- JavaScript
+- MediaPipe Tasks Vision / Pose Landmarker
+- HTML and browser webcam APIs
+
+## Initial Exercise
+Shoulder Flexion.
 
 ## Status
-Planning stage. Implementation has not started.
+Planning stage. AI implementation and testing have not started.
+
+## Limitations
+Joint angles are estimates for an educational prototype and are not clinical measurements.
