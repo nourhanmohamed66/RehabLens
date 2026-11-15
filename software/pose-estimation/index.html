@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RehabLens - Pose Detection</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>RehabLens</h1>
+      <p>AI-Assisted Rehabilitation Exercise Monitoring</p>
+    </header>
+
+    <section class="camera-section">
+      <h2>Shoulder Flexion - Pose Detection</h2>
+
+      <div class="camera-container">
+        <video id="camera" autoplay playsinline></video>
+        <canvas id="output"></canvas>
+      </div>
+
+      <div class="controls">
+        <button id="startButton">Start Camera</button>
+        <button id="stopButton" disabled>Stop Camera</button>
+      </div>
+
+      <p id="status">Camera is not started.</p>
+      <p id="landmarkCount">Detected landmarks: 0</p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
