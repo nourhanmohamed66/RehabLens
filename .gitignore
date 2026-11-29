@@ -21,3 +21,15 @@ Thumbs.db
 
 # Node.js dependencies
 node_modules/
+
+# Build output
+dist/
+
+# Windows download metadata
+*:Zone.Identifier
+
+# Local source backups
+*-before-*.html
+*-before-*.js
+*-before-*.css
+*-backup*.js

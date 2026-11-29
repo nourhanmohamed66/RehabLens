@@ -13,6 +13,16 @@ const stopButton = document.getElementById("stopButton");
 const statusText = document.getElementById("status");
 const landmarkCountText = document.getElementById("landmarkCount");
 const shoulderAngleText = document.getElementById("shoulderAngle");
+const repCountText = document.getElementById("repCount");
+const resetRepButton = document.getElementById("resetRepButton");
+const startSessionButton = document.getElementById("startSessionButton");
+const endSessionButton = document.getElementById("endSessionButton");
+const sessionTimerText = document.getElementById("sessionTimer");
+const sessionStatusText = document.getElementById("sessionStatus");
+const latestSessionSummary = document.getElementById("latestSessionSummary");
+const totalSessionsText = document.getElementById("totalSessions");
+const totalRepetitionsText = document.getElementById("totalRepetitions");
+const sessionHistory = document.getElementById("sessionHistory");
 
 let cameraStream = null;
 let poseLandmarker = null;
@@ -21,8 +31,31 @@ let animationFrameId = null;
 let lastVideoTime = -1;
 let isDetecting = false;
 
+let repCount = 0;
+let repState = "waiting-for-down";
+
+// Temporary test thresholds; must be validated with the Biomedical team.
+const ARM_DOWN_THRESHOLD = 20;
+const ARM_UP_THRESHOLD = 50;
+
+let sessionActive = false;
+let sessionStartTime = null;
+let sessionTimerInterval = null;
+let sessionAngleSum = 0;
+let sessionAngleCount = 0;
+let sessionMaxAngle = null;
+
+const SESSION_STORAGE_KEY = "rehablens_sessions";
+
 startButton.addEventListener("click", startCamera);
 stopButton.addEventListener("click", stopCamera);
+
+resetRepButton.addEventListener("click", resetRepCounter);
+startSessionButton.addEventListener("click", startSession);
+endSessionButton.addEventListener("click", endSession);
+
+renderLatestSession();
+renderProgress();
 
 async function initializePoseLandmarker() {
   statusText.textContent = "Loading pose detection model...";
@@ -66,6 +99,7 @@ async function startCamera() {
     isDetecting = true;
 
     stopButton.disabled = false;
+    startSessionButton.disabled = false;
     statusText.textContent = "Camera and pose detection are running.";
 
     detectPose();
@@ -75,6 +109,200 @@ async function startCamera() {
 
     stopCamera();
     statusText.textContent = `Error: ${error.message}`;
+  }
+}
+
+function formatDuration(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function updateSessionTimer() {
+  if (!sessionActive || sessionStartTime === null) return;
+
+  const elapsedSeconds = Math.floor((Date.now() - sessionStartTime) / 1000);
+  sessionTimerText.textContent = `Duration: ${formatDuration(elapsedSeconds)}`;
+}
+
+function startSession() {
+  if (!isDetecting || !cameraStream) {
+    sessionStatusText.textContent = "Please start the camera before starting a session.";
+    return;
+  }
+
+  if (sessionActive) return;
+
+  resetRepCounter();
+
+  sessionActive = true;
+  sessionStartTime = Date.now();
+  sessionAngleSum = 0;
+  sessionAngleCount = 0;
+  sessionMaxAngle = null;
+
+  startSessionButton.disabled = true;
+  endSessionButton.disabled = false;
+  resetRepButton.disabled = true;
+  sessionStatusText.textContent = "Session in progress.";
+
+  updateSessionTimer();
+  sessionTimerInterval = setInterval(updateSessionTimer, 1000);
+}
+
+function getSavedSessions() {
+  try {
+    const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch (error) {
+    console.error("Could not read saved sessions:", error);
+    return [];
+  }
+}
+
+function renderLatestSession() {
+  const sessions = getSavedSessions();
+
+  if (sessions.length === 0) {
+    latestSessionSummary.textContent = "No saved sessions yet.";
+    return;
+  }
+
+  const latest = sessions[0];
+
+  latestSessionSummary.textContent =
+    `Exercise: ${latest.exercise} | ` +
+    `Date: ${latest.date} | ` +
+    `Duration: ${formatDuration(latest.durationSeconds)} | ` +
+    `Repetitions: ${latest.repetitions} | ` +
+    `Average estimated angle: ${latest.averageAngle ?? "Not available"}° | ` +
+    `Maximum estimated angle: ${latest.maxAngle ?? "Not available"}°`;
+}
+
+function renderProgress() {
+  const sessions = getSavedSessions();
+
+  const totalRepetitions = sessions.reduce(
+    (total, session) => total + (Number(session.repetitions) || 0),
+    0
+  );
+
+  totalSessionsText.textContent = sessions.length;
+  totalRepetitionsText.textContent = totalRepetitions;
+  sessionHistory.replaceChildren();
+
+  if (sessions.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.textContent = "No session history yet.";
+    sessionHistory.appendChild(emptyMessage);
+    return;
+  }
+
+  sessions.forEach((session, index) => {
+    const entry = document.createElement("article");
+    entry.className = "history-entry";
+
+    const heading = document.createElement("h5");
+    heading.textContent =
+      `Session ${sessions.length - index} - ${session.exercise || "Exercise"}`;
+
+    const date = document.createElement("p");
+    date.textContent = `Date: ${session.date || "Not available"}`;
+
+    const details = document.createElement("p");
+    details.textContent =
+      `Duration: ${formatDuration(Number(session.durationSeconds) || 0)} | ` +
+      `Repetitions: ${Number(session.repetitions) || 0}`;
+
+    const angles = document.createElement("p");
+    angles.textContent =
+      `Average estimated angle: ${session.averageAngle ?? "Not available"}° | ` +
+      `Maximum estimated angle: ${session.maxAngle ?? "Not available"}°`;
+
+    entry.append(heading, date, details, angles);
+    sessionHistory.appendChild(entry);
+  });
+}
+
+function endSession() {
+  if (!sessionActive || sessionStartTime === null) return;
+
+  const endTime = Date.now();
+  const durationSeconds = Math.floor((endTime - sessionStartTime) / 1000);
+
+  sessionActive = false;
+
+  if (sessionTimerInterval !== null) {
+    clearInterval(sessionTimerInterval);
+    sessionTimerInterval = null;
+  }
+
+  sessionTimerText.textContent =
+    `Duration: ${formatDuration(durationSeconds)}`;
+
+  const averageAngle = sessionAngleCount > 0
+    ? Math.round(sessionAngleSum / sessionAngleCount)
+    : null;
+
+  const sessionRecord = {
+    exercise: "Shoulder Flexion",
+    date: new Date(sessionStartTime).toLocaleString(),
+    durationSeconds,
+    repetitions: repCount,
+    averageAngle,
+    maxAngle: sessionMaxAngle,
+  };
+
+  try {
+    const sessions = getSavedSessions();
+    sessions.unshift(sessionRecord);
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessions));
+
+    sessionStatusText.textContent = "Session ended and saved successfully.";
+    renderLatestSession();
+    renderProgress();
+  } catch (error) {
+    console.error("Could not save session:", error);
+    sessionStatusText.textContent = "Session ended, but saving failed in this browser.";
+  }
+
+  startSessionButton.disabled = !isDetecting;
+  endSessionButton.disabled = true;
+  resetRepButton.disabled = false;
+  sessionStartTime = null;
+}
+
+function resetRepCounter() {
+  repCount = 0;
+  repState = "waiting-for-down";
+  repCountText.textContent = repCount;
+}
+
+function updateRepCounter(angle) {
+  if (!sessionActive) return;
+
+  if (angle === null) {
+    repState = "waiting-for-down";
+    return;
+  }
+
+  if (repState === "waiting-for-down") {
+    if (angle <= ARM_DOWN_THRESHOLD) {
+      repState = "ready";
+    }
+    return;
+  }
+
+  if (repState === "ready" && angle >= ARM_UP_THRESHOLD) {
+    repState = "raised";
+    return;
+  }
+
+  if (repState === "raised" && angle <= ARM_DOWN_THRESHOLD) {
+    repCount++;
+    repCountText.textContent = repCount;
+    repState = "ready";
   }
 }
 
@@ -135,34 +363,67 @@ function detectPose() {
       landmarkCountText.textContent =
         `Detected landmarks: ${landmarks.length}`;
 
-      const shoulder = landmarks[11];
-      const elbow = landmarks[13];
-      const hip = landmarks[23];
+      const leftShoulder = landmarks[11];
+      const leftElbow = landmarks[13];
+      const leftWrist = landmarks[15];
+      const leftHip = landmarks[23];
+
+      const rightShoulder = landmarks[12];
+      const rightElbow = landmarks[14];
+      const rightWrist = landmarks[16];
+      const rightHip = landmarks[24];
 
       const minVisibility = 0.5;
 
-      if (
-        (shoulder.visibility ?? 0) >= minVisibility &&
-        (elbow.visibility ?? 0) >= minVisibility &&
-        (hip.visibility ?? 0) >= minVisibility
-      ) {
-        const angle = calculateShoulderAngle(
-          shoulder,
-          elbow,
-          hip
-        );
+      const leftVisible =
+        (leftShoulder.visibility ?? 0) >= minVisibility &&
+        (leftElbow.visibility ?? 0) >= minVisibility &&
+        (leftWrist.visibility ?? 0) >= minVisibility &&
+        (leftHip.visibility ?? 0) >= minVisibility;
 
-        shoulderAngleText.textContent = angle !== null
-          ? `Shoulder Angle: ${angle} degrees`
-          : "Shoulder Angle: Not available";
-      } else {
-        shoulderAngleText.textContent =
-          "Shoulder Angle: Not available";
+      const rightVisible =
+        (rightShoulder.visibility ?? 0) >= minVisibility &&
+        (rightElbow.visibility ?? 0) >= minVisibility &&
+        (rightWrist.visibility ?? 0) >= minVisibility &&
+        (rightHip.visibility ?? 0) >= minVisibility;
+
+      const leftAngle = leftVisible
+        ? calculateShoulderAngle(leftShoulder, leftElbow, leftHip)
+        : null;
+
+      const rightAngle = rightVisible
+        ? calculateShoulderAngle(rightShoulder, rightElbow, rightHip)
+        : null;
+
+      shoulderAngleText.textContent =
+        `Left: ${leftAngle ?? "--"}° | Right: ${rightAngle ?? "--"}°`;
+
+      updateRepCounter(rightAngle);
+
+      if (sessionActive && rightAngle !== null) {
+        sessionAngleSum += rightAngle;
+        sessionAngleCount++;
+        sessionMaxAngle = sessionMaxAngle === null
+          ? rightAngle
+          : Math.max(sessionMaxAngle, rightAngle);
       }
+
+      landmarkCountText.textContent =
+        `Left visibility (shoulder/elbow/wrist/hip): ` +
+        `${leftShoulder.visibility?.toFixed(2) ?? "--"}, ` +
+        `${leftElbow.visibility?.toFixed(2) ?? "--"}, ` +
+        `${leftWrist.visibility?.toFixed(2) ?? "--"}, ` +
+        `${leftHip.visibility?.toFixed(2) ?? "--"} | ` +
+        `Right visibility (shoulder/elbow/wrist/hip): ` +
+        `${rightShoulder.visibility?.toFixed(2) ?? "--"}, ` +
+        `${rightElbow.visibility?.toFixed(2) ?? "--"}, ` +
+        `${rightWrist.visibility?.toFixed(2) ?? "--"}, ` +
+        `${rightHip.visibility?.toFixed(2) ?? "--"}`;
 
       statusText.textContent = "Person detected.";
 
     } else {
+      updateRepCounter(null);
       landmarkCountText.textContent = "Detected landmarks: 0";
       shoulderAngleText.textContent = "Shoulder Angle: Not available";
       statusText.textContent =
@@ -174,6 +435,10 @@ function detectPose() {
 }
 
 function stopCamera() {
+  if (sessionActive) {
+    endSession();
+  }
+
   isDetecting = false;
 
   if (animationFrameId !== null) {
@@ -192,8 +457,46 @@ function stopCamera() {
 
   startButton.disabled = false;
   stopButton.disabled = true;
+  startSessionButton.disabled = true;
+  endSessionButton.disabled = true;
 
   landmarkCountText.textContent = "Detected landmarks: 0";
   shoulderAngleText.textContent = "Shoulder Angle: --";
   statusText.textContent = "Camera is stopped.";
 }
+
+
+// RehabLens page navigation
+const pageViews = document.querySelectorAll(".page-view");
+const pageNavigationButtons = document.querySelectorAll(".nav-button");
+const pageTriggers = document.querySelectorAll("[data-page]");
+
+function showPage(pageId) {
+  const targetPage = document.getElementById(pageId);
+
+  if (!targetPage || !targetPage.classList.contains("page-view")) {
+    return;
+  }
+
+  pageViews.forEach(page => {
+    page.classList.toggle("active", page.id === pageId);
+  });
+
+  pageNavigationButtons.forEach(button => {
+    const isActive = button.dataset.page === pageId;
+
+    button.classList.toggle("active", isActive);
+
+    if (isActive) {
+      button.setAttribute("aria-current", "page");
+    } else {
+      button.removeAttribute("aria-current");
+    }
+  });
+}
+
+pageTriggers.forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});

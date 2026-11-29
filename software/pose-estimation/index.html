@@ -3,33 +3,173 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RehabLens - Pose Detection</title>
+  <meta name="theme-color" content="#10243a">
+  <title>RehabLens - Rehabilitation Monitoring</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main class="app">
-    <header>
-      <h1>RehabLens</h1>
-      <p>AI-Assisted Rehabilitation Exercise Monitoring</p>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">R</span>
+        <div>
+          <h1>RehabLens</h1>
+          <p>AI-Assisted Rehabilitation Monitoring</p>
+        </div>
+      </div>
     </header>
 
-    <section class="camera-section">
-      <h2>Shoulder Flexion - Pose Detection</h2>
+    <nav class="main-navigation" aria-label="Main navigation">
+      <button class="nav-button active" type="button" data-page="homePage" aria-current="page">Home</button>
+      <button class="nav-button" type="button" data-page="exercisePage">Exercise</button>
+      <button class="nav-button" type="button" data-page="resultsPage">Results</button>
+      <button class="nav-button" type="button" data-page="progressPage">Progress</button>
+    </nav>
 
-      <div class="camera-container">
-        <video id="camera" autoplay playsinline></video>
-        <canvas id="output"></canvas>
+    <section id="homePage" class="page-view active">
+      <div class="home-hero">
+        <div class="hero-content">
+          <p class="eyebrow">SMARTER REHABILITATION</p>
+          <h2>Move better.<br>Track your progress.</h2>
+          <p class="hero-description">
+            RehabLens uses camera-based pose estimation to monitor rehabilitation
+            exercises and help track movement performance over time.
+          </p>
+          <button class="primary-button" id="goToExerciseButton" type="button" data-page="exercisePage">
+            Start Exercise
+          </button>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-orbit orbit-one"></div>
+          <div class="visual-orbit orbit-two"></div>
+          <div class="visual-center">
+            <span>RL</span>
+          </div>
+          <span class="visual-dot dot-one"></span>
+          <span class="visual-dot dot-two"></span>
+          <span class="visual-dot dot-three"></span>
+        </div>
       </div>
 
-      <div class="controls">
-        <button id="startButton">Start Camera</button>
-        <button id="stopButton" disabled>Stop Camera</button>
+      <div class="home-section-heading">
+        <div>
+          <p class="eyebrow">YOUR EXERCISE</p>
+          <h2>Available Exercise</h2>
+        </div>
       </div>
 
-      <p id="status">Camera is not started.</p>
-      <p id="landmarkCount">Detected landmarks: 0</p>
-      <p id="shoulderAngle">Shoulder Angle: --</p>
+      <article class="exercise-card">
+        <div class="exercise-card-icon" aria-hidden="true">↗</div>
+        <div class="exercise-card-content">
+          <h3>Shoulder Flexion</h3>
+          <p>Raise and lower your arm while RehabLens tracks your movement and repetitions.</p>
+          <span class="exercise-tag">Pose Monitoring</span>
+        </div>
+        <button class="secondary-button" type="button" data-page="exercisePage">
+          Open Exercise
+        </button>
+      </article>
+
+      <div class="home-note">
+        <strong>About RehabLens</strong>
+        <p>
+          This prototype provides estimated movement measurements for exercise
+          monitoring. It is not a medical diagnosis or a substitute for professional guidance.
+        </p>
+      </div>
     </section>
+
+    <section id="exercisePage" class="page-view">
+      <div class="page-heading">
+        <p class="eyebrow">LIVE MONITORING</p>
+        <h2>Shoulder Flexion</h2>
+        <p>Position yourself in front of the camera and follow your arm movement.</p>
+      </div>
+
+      <section class="camera-section">
+        <div class="camera-container">
+          <video id="camera" autoplay playsinline></video>
+          <canvas id="output"></canvas>
+        </div>
+
+        <div class="controls">
+          <button id="startButton" type="button">Start Camera</button>
+          <button id="stopButton" type="button" disabled>Stop Camera</button>
+        </div>
+
+        <div class="monitoring-status">
+          <p id="status">Camera is not started.</p>
+          <p id="landmarkCount">Detected landmarks: 0</p>
+          <p id="shoulderAngle">Shoulder Angle: --</p>
+        </div>
+
+        <div class="session-panel">
+          <h3>Exercise Session</h3>
+          <p id="sessionTimer">Duration: 00:00</p>
+          <div class="session-controls">
+            <button id="startSessionButton" type="button" disabled>
+              Start Session
+            </button>
+            <button id="endSessionButton" type="button" disabled>
+              End Session
+            </button>
+          </div>
+          <p id="sessionStatus">Start the camera before beginning a session.</p>
+        </div>
+
+        <div class="rep-counter">
+          <p>Completed Repetitions</p>
+          <strong id="repCount">0</strong>
+          <p class="rep-description">Right arm: raise and lower</p>
+          <button id="resetRepButton" type="button">Reset Counter</button>
+        </div>
+      </section>
+    </section>
+
+    <section id="resultsPage" class="page-view">
+      <div class="page-heading">
+        <p class="eyebrow">SESSION SUMMARY</p>
+        <h2>Latest Results</h2>
+        <p>Review the measurements saved from your latest exercise session.</p>
+      </div>
+
+      <div class="session-results">
+        <h3>Latest Session Result</h3>
+        <p id="latestSessionSummary">No saved sessions yet.</p>
+      </div>
+    </section>
+
+    <section id="progressPage" class="page-view">
+      <div class="page-heading">
+        <p class="eyebrow">YOUR ACTIVITY</p>
+        <h2>Progress Overview</h2>
+        <p>Keep track of your completed sessions and repetitions.</p>
+      </div>
+
+      <section class="progress-panel">
+        <div class="progress-stats">
+          <div class="progress-stat">
+            <span>Total Sessions</span>
+            <strong id="totalSessions">0</strong>
+          </div>
+
+          <div class="progress-stat">
+            <span>Total Repetitions</span>
+            <strong id="totalRepetitions">0</strong>
+          </div>
+        </div>
+
+        <h3>Session History</h3>
+        <div id="sessionHistory" class="session-history">
+          <p>No session history yet.</p>
+        </div>
+      </section>
+    </section>
+
+    <footer class="app-footer">
+      <p>RehabLens · AI-Assisted Rehabilitation Exercise Monitoring</p>
+      <p>Movement measurements are estimates for monitoring purposes.</p>
+    </footer>
   </main>
 
   <script type="module" src="/src/main.js"></script>
