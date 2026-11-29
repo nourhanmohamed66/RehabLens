@@ -868,3 +868,34 @@ body {
     font-size: 23px;
   }
 }
+
+/* Accessibility and interaction improvements */
+
+button:focus-visible {
+  outline: 3px solid #f0a830;
+  outline-offset: 3px;
+  position: relative;
+  z-index: 2;
+}
+
+button {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -108,7 +108,30 @@ async function startCamera() {
     console.error("Camera or pose detection error:", error);
 
     stopCamera();
-    statusText.textContent = `Error: ${error.message}`;
+    const cameraErrorMessages = {
+      NotAllowedError:
+        "Camera permission denied. Please allow camera access in your browser settings.",
+      PermissionDeniedError:
+        "Camera permission denied. Please allow camera access in your browser settings.",
+      NotFoundError:
+        "No camera found. Please connect a camera and try again.",
+      DevicesNotFoundError:
+        "No camera found. Please connect a camera and try again.",
+      NotReadableError:
+        "Camera is busy or unavailable. Close other apps using it and try again.",
+      TrackStartError:
+        "Camera is busy or unavailable. Close other apps using it and try again.",
+      SecurityError:
+        "Camera access is blocked. Open RehabLens using a secure HTTPS connection.",
+      OverconstrainedError:
+        "The requested camera settings are unavailable. Try another camera.",
+      TypeError:
+        "Camera access is not supported in this browser or connection."
+    };
+
+    statusText.textContent =
+      cameraErrorMessages[error.name] ||
+      "Camera could not start. Please check your camera and try again.";
   }
 }
 
@@ -420,7 +443,9 @@ function detectPose() {
         `${rightWrist.visibility?.toFixed(2) ?? "--"}, ` +
         `${rightHip.visibility?.toFixed(2) ?? "--"}`;
 
-      statusText.textContent = "Person detected.";
+      statusText.textContent = rightVisible
+        ? "Person detected. Right arm is visible."
+        : "Adjust your position. Keep your right shoulder, elbow, wrist, and hip visible.";
 
     } else {
       updateRepCounter(null);
