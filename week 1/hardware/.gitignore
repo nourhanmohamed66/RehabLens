@@ -1,0 +1,10 @@
+# Keep private credentials and build artifacts out of source control
+.env
+.env.*
+!.env.example
+secrets.h
+node_modules/
+dist/
+*.jks
+*.keystore
+local.properties

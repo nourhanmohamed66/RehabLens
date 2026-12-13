@@ -1,0 +1,2 @@
+RehabLens Team 10 — CE raw evidence
+Original JSONL files are unchanged. trial_statistics.csv is calculated from device uptime and sequence fields; nominal reception uses a denominator of 3000. No host timestamps are present in these older logs. The power-bank trace is abnormal and not valid accuracy evidence. No final SoftAP or five-participant numeric dataset was supplied. Figures are reproduced from the originals. Software tests use mocks and are not hardware validation.

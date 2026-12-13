@@ -1,0 +1,50 @@
+.sensor-panel {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.sensor-panel h3 {
+  margin-bottom: 14px;
+  color: var(--navy);
+}
+
+.sensor-panel label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sensor-panel input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+
+.sensor-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sensor-panel .monitoring-status {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 480px) {
+  .sensor-panel .monitoring-status {
+    grid-template-columns: 1fr;
+  }
+
+  .sensor-controls button {
+    width: 100%;
+  }
+}
+
+.sensor-log-controls { margin-top: 12px; }
+#sensorLogStatus { color: var(--muted); font-size: 13px; }

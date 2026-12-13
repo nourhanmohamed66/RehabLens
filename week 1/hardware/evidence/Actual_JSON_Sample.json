@@ -1,0 +1,15 @@
+{
+  "type": "sample",
+  "seq": 5134,
+  "t_ms": 217470,
+  "ax": -1.69,
+  "ay": 5.987,
+  "az": 7.897,
+  "gx": -0.1361,
+  "gy": 0.0359,
+  "gz": 0.1466,
+  "acc_deg": 0.36,
+  "gyro_deg": 69.47,
+  "tilt_deg": 13.93,
+  "calibration_ready": true
+}

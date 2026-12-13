@@ -1,0 +1,9 @@
+name = "rehablens-api"
+main = "src/index.js"
+compatibility_date = "2026-12-10"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rehablens-db"
+database_id = "fa26e339-2054-4bf9-a368-5905a03f383b"
+migrations_dir = "migrations"

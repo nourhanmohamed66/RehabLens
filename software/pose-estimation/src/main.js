@@ -1,8 +1,133 @@
+import { mountSensorIntegration } from "./sensor-integration.mjs";
+import { rehabLensApi } from "./api.js";
+import { authStorage } from "./auth-storage-browser.js";
+import { createAuthController } from "./auth-controller.mjs";
 import {
   PoseLandmarker,
   FilesetResolver,
   DrawingUtils
 } from "@mediapipe/tasks-vision";
+
+const authController = createAuthController({
+  api: rehabLensApi,
+  storage: authStorage,
+});
+
+const accountStatus = document.getElementById("accountStatus");
+const signInButton = document.getElementById("signInButton");
+const signOutButton = document.getElementById("signOutButton");
+const authPage = document.getElementById("authPage");
+const emailForm = document.getElementById("emailForm");
+const otpForm = document.getElementById("otpForm");
+const authEmail = document.getElementById("authEmail");
+const authCode = document.getElementById("authCode");
+const authMessage = document.getElementById("authMessage");
+const authTitle = document.getElementById("authTitle");
+const authDescription = document.getElementById("authDescription");
+const sendCodeButton = document.getElementById("sendCodeButton");
+const verifyCodeButton = document.getElementById("verifyCodeButton");
+const backToEmailButton = document.getElementById("backToEmailButton");
+const closeAuthButton = document.getElementById("closeAuthButton");
+
+function updateAccountUI() {
+  const user = authController.getCurrentUser();
+  accountStatus.textContent = user ? user.email : "Not signed in";
+  signInButton.hidden = Boolean(user);
+  signOutButton.hidden = !user;
+  startSessionButton.disabled = !user || !isDetecting || sessionActive;
+}
+
+function openAuthPage() {
+  authPage.hidden = false;
+  authMessage.textContent = "";
+  authTitle.textContent = "Welcome to RehabLens";
+  authDescription.textContent =
+    "Enter your email address and we'll send you a verification code.";
+  emailForm.hidden = false;
+  otpForm.hidden = true;
+}
+
+function closeAuthPage() {
+  authPage.hidden = true;
+}
+
+signInButton.addEventListener("click", openAuthPage);
+closeAuthButton.addEventListener("click", closeAuthPage);
+
+backToEmailButton.addEventListener("click", () => {
+  otpForm.hidden = true;
+  emailForm.hidden = false;
+  authMessage.textContent = "";
+  authCode.value = "";
+});
+
+emailForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  sendCodeButton.disabled = true;
+  authMessage.textContent = "Sending verification code...";
+
+  try {
+    await authController.requestCode(authEmail.value);
+    emailForm.hidden = true;
+    otpForm.hidden = false;
+    authMessage.textContent = "Code sent. Check your email.";
+    authCode.focus();
+  } catch (error) {
+    authMessage.textContent = error.message;
+  } finally {
+    sendCodeButton.disabled = false;
+  }
+});
+
+otpForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  verifyCodeButton.disabled = true;
+  authMessage.textContent = "Verifying code...";
+
+  try {
+    await authController.verifyCode(authEmail.value, authCode.value);
+    updateAccountUI();
+    closeAuthPage();
+    authCode.value = "";
+  } catch (error) {
+    authMessage.textContent = error.message;
+  } finally {
+    verifyCodeButton.disabled = false;
+  }
+});
+
+signOutButton.addEventListener("click", async () => {
+  if (sessionActive) {
+    sessionStatusText.textContent =
+      "End the current session before signing out.";
+    return;
+  }
+
+  signOutButton.disabled = true;
+
+  try {
+    await authController.signOut();
+    updateAccountUI();
+    sessionStatusText.textContent = "You have signed out.";
+  } catch (error) {
+    sessionStatusText.textContent = error.message;
+  } finally {
+    signOutButton.disabled = false;
+  }
+});
+
+async function restoreAccountSession() {
+  try {
+    await authController.restoreSession();
+    updateAccountUI();
+  } catch (error) {
+    accountStatus.textContent = "Connection unavailable";
+    startSessionButton.disabled = true;
+    console.error("Could not restore account session:", error);
+  }
+}
+
+restoreAccountSession();
 
 const video = document.getElementById("camera");
 const canvas = document.getElementById("output");
@@ -23,6 +148,9 @@ const latestSessionSummary = document.getElementById("latestSessionSummary");
 const totalSessionsText = document.getElementById("totalSessions");
 const totalRepetitionsText = document.getElementById("totalRepetitions");
 const sessionHistory = document.getElementById("sessionHistory");
+
+
+
 
 let cameraStream = null;
 let poseLandmarker = null;
@@ -53,6 +181,9 @@ stopButton.addEventListener("click", stopCamera);
 resetRepButton.addEventListener("click", resetRepCounter);
 startSessionButton.addEventListener("click", startSession);
 endSessionButton.addEventListener("click", endSession);
+
+
+mountSensorIntegration();
 
 renderLatestSession();
 renderProgress();
@@ -99,7 +230,7 @@ async function startCamera() {
     isDetecting = true;
 
     stopButton.disabled = false;
-    startSessionButton.disabled = false;
+    startSessionButton.disabled = !authController.getCurrentUser();
     statusText.textContent = "Camera and pose detection are running.";
 
     detectPose();
@@ -150,6 +281,13 @@ function updateSessionTimer() {
 }
 
 function startSession() {
+  if (!authController.getCurrentUser()) {
+    sessionStatusText.textContent =
+      "Please sign in before starting a rehabilitation session.";
+    openAuthPage();
+    return;
+  }
+
   if (!isDetecting || !cameraStream) {
     sessionStatusText.textContent = "Please start the camera before starting a session.";
     return;
@@ -290,7 +428,7 @@ function endSession() {
     sessionStatusText.textContent = "Session ended, but saving failed in this browser.";
   }
 
-  startSessionButton.disabled = !isDetecting;
+  startSessionButton.disabled = !isDetecting || !authController.getCurrentUser();
   endSessionButton.disabled = true;
   resetRepButton.disabled = false;
   sessionStartTime = null;

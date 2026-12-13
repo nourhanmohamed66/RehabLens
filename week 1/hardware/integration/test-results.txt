@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: accepts valid WebSocket URLs
+ok 1 - accepts valid WebSocket URLs
+  ---
+  duration_ms: 1.730009
+  type: 'test'
+  ...
+# Subtest: rejects invalid WebSocket URLs
+ok 2 - rejects invalid WebSocket URLs
+  ---
+  duration_ms: 0.62099
+  type: 'test'
+  ...
+# Subtest: parses a valid sensor payload
+ok 3 - parses a valid sensor payload
+  ---
+  duration_ms: 4.17519
+  type: 'test'
+  ...
+# Subtest: rejects malformed JSON
+ok 4 - rejects malformed JSON
+  ---
+  duration_ms: 0.708375
+  type: 'test'
+  ...
+# Subtest: rejects missing or invalid sensor fields
+ok 5 - rejects missing or invalid sensor fields
+  ---
+  duration_ms: 0.491687
+  type: 'test'
+  ...
+# Subtest: rejects negative sequence and timestamp values
+ok 6 - rejects negative sequence and timestamp values
+  ---
+  duration_ms: 0.208895
+  type: 'test'
+  ...
+# Subtest: accepts samples before calibration is ready
+ok 7 - accepts samples before calibration is ready
+  ---
+  duration_ms: 0.235418
+  type: 'test'
+  ...
+# Subtest: SoftAP endpoint, status message, fresh angle, and stale hiding within 500 ms
+ok 8 - SoftAP endpoint, status message, fresh angle, and stale hiding within 500 ms
+  ---
+  duration_ms: 6.322172
+  type: 'test'
+  ...
+# Subtest: silent socket is retired and reconnects; manual disconnect cancels retries
+ok 9 - silent socket is retired and reconnects; manual disconnect cancels retries
+  ---
+  duration_ms: 1.820773
+  type: 'test'
+  ...
+# Subtest: uncalibrated and duplicate readings do not expose unsafe or stale angle
+ok 10 - uncalibrated and duplicate readings do not expose unsafe or stale angle
+  ---
+  duration_ms: 0.587606
+  type: 'test'
+  ...
+# Subtest: raw log captures axes, duplicates, gaps, disconnection, timestamps and duration
+ok 11 - raw log captures axes, duplicates, gaps, disconnection, timestamps and duration
+  ---
+  duration_ms: 4.967103
+  type: 'test'
+  ...
+# Subtest: no first sample and failed handshake trigger reconnect
+ok 12 - no first sample and failed handshake trigger reconnect
+  ---
+  duration_ms: 4.298712
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190.930449

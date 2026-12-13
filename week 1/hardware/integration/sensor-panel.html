@@ -1,0 +1,21 @@
+<div class="sensor-panel">
+          <h3>Wearable Sensor</h3>
+          <label for="sensorEndpoint">WebSocket Endpoint</label>
+          <input id="sensorEndpoint" type="url" value="ws://192.168.4.1:8765/" placeholder="ws://IP:8765/" />
+          <div class="sensor-controls">
+            <button id="connectSensorButton" type="button">Connect Sensor</button>
+            <button id="disconnectSensorButton" type="button" disabled>Disconnect Sensor</button>
+          </div>
+          <div class="monitoring-status">
+            <p id="sensorConnectionStatus">Sensor: Disconnected</p>
+            <p id="sensorInclination">Relative Upper-Arm Inclination: --</p>
+            <p id="sensorCalibrationStatus">Calibration: --</p>
+            <p id="sensorDataStatus">Data: No data received</p>
+          </div>
+          <div class="sensor-controls sensor-log-controls">
+    <button id="startSensorLog" type="button">Start recording</button>
+    <button id="stopSensorLog" type="button" disabled>Stop recording</button>
+    <button id="downloadSensorLog" type="button" disabled>Export JSONL</button>
+  </div>
+  <p id="sensorLogStatus">Log: Stopped · 0 samples</p>
+</div>

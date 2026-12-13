@@ -17,7 +17,69 @@
           <p>AI-Assisted Rehabilitation Monitoring</p>
         </div>
       </div>
+
+      <div class="account-controls">
+        <span id="accountStatus" aria-live="polite">Not signed in</span>
+        <button class="secondary-button" id="signInButton" type="button">
+          Sign in
+        </button>
+        <button class="secondary-button" id="signOutButton" type="button" hidden>
+          Sign out
+        </button>
+      </div>
     </header>
+
+    <section id="authPage" class="auth-page" hidden>
+      <div class="auth-card">
+        <p class="eyebrow">YOUR REHABLENS ACCOUNT</p>
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authDescription">
+          Enter your email address and we'll send you a verification code.
+        </p>
+
+        <form id="emailForm">
+          <label for="authEmail">Email address</label>
+          <input
+            id="authEmail"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            maxlength="254"
+            required
+          >
+          <button class="primary-button" type="submit" id="sendCodeButton">
+            Send verification code
+          </button>
+        </form>
+
+        <form id="otpForm" hidden>
+          <label for="authCode">6-digit verification code</label>
+          <input
+            id="authCode"
+            name="code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            placeholder="000000"
+            required
+          >
+          <button class="primary-button" type="submit" id="verifyCodeButton">
+            Verify and sign in
+          </button>
+          <button class="secondary-button" type="button" id="backToEmailButton">
+            Change email
+          </button>
+        </form>
+
+        <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+        <button class="text-button" id="closeAuthButton" type="button">
+          Back to RehabLens
+        </button>
+      </div>
+    </section>
 
     <nav class="main-navigation" aria-label="Main navigation">
       <button class="nav-button active" type="button" data-page="homePage" aria-current="page">Home</button>
@@ -101,6 +163,31 @@
           <p id="status">Camera is not started.</p>
           <p id="landmarkCount">Detected landmarks: 0</p>
           <p id="shoulderAngle">Shoulder Angle: --</p>
+        </div>
+
+        <div class="sensor-panel">
+                  <h3>Wearable Sensor</h3>
+                  <label for="sensorEndpoint">WebSocket Endpoint</label>
+                  <input id="sensorEndpoint" type="url" value="ws://192.168.4.1:8765/" placeholder="ws://IP:8765/" />
+                  <div class="sensor-controls">
+                    <button id="connectSensorButton" type="button">Connect Sensor</button>
+                    <button id="disconnectSensorButton" type="button" disabled>Disconnect Sensor</button>
+                  </div>
+                  <div class="monitoring-status">
+                    <p id="sensorConnectionStatus">Sensor: Disconnected</p>
+                    <p id="sensorInclination">Relative Upper-Arm Inclination: --</p>
+                    <p id="sensorAxisX">X Axis (ax): --</p>
+                    <p id="sensorAxisY">Y Axis (ay): --</p>
+                    <p id="sensorAxisZ">Z Axis (az): --</p>
+                    <p id="sensorCalibrationStatus">Calibration: --</p>
+                    <p id="sensorDataStatus">Data: No data received</p>
+                  </div>
+                  <div class="sensor-controls sensor-log-controls">
+            <button id="startSensorLog" type="button">Start recording</button>
+            <button id="stopSensorLog" type="button" disabled>Stop recording</button>
+            <button id="downloadSensorLog" type="button" disabled>Export JSONL</button>
+          </div>
+          <p id="sensorLogStatus">Log: Stopped · 0 samples</p>
         </div>
 
         <div class="session-panel">

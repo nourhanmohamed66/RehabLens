@@ -1,0 +1,13 @@
+
+# Cloudflare local development state
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
